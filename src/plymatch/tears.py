@@ -14,7 +14,7 @@ from fiberjoin.segment import Segment
 
 from .match import probabilities, strengths
 from .network import trained
-from .strips import Gap
+from .strips import Gap, published
 
 TEARS = {
     "PHerc1667": "held_out_tears_PHerc1667.json",
@@ -26,21 +26,27 @@ UNSEEN = {"PHerc0139": [1], "PHerc0172": [0]}  # the network that didn't train o
 
 
 def main():
-    parser = argparse.ArgumentParser(prog="plymatch-tears", description=__doc__)
+    clone, scores = measured_by(measured, "plymatch-tears", __doc__, TEARS)
+    table(clone, scores, TEARS)
+
+
+def measured_by(measure, name, about, scrolls):
+    """Measure every tear of some scrolls, as the command line asks. Gives the fiberjoin clone and the strengths."""
+    parser = argparse.ArgumentParser(prog=name, description=about)
     parser.add_argument("fiberjoin", type=Path, help="a clone of the fiberjoin repository")
     parser.add_argument("scores", type=Path, help="JSON file of strengths; tears already in it aren't measured again")
     parser.add_argument("--workers", type=int, default=2)
     args = parser.parse_args()
 
-    jobs = [(args.fiberjoin, scroll, i) for scroll in TEARS for i in range(len(tears(args.fiberjoin, scroll)))]
+    jobs = [(args.fiberjoin, scroll, i) for scroll in scrolls for i in range(len(tears(args.fiberjoin, scroll)))]
     scores = json.loads(args.scores.read_text()) if args.scores.exists() else {}
     left = [job for job in jobs if key(job) not in scores]
     with ProcessPoolExecutor(args.workers, get_context("spawn"), initializer=torch.set_num_threads, initargs=(1,)) as pool:
-        for job, strength in zip(left, pool.map(measured, left)):
+        for job, strength in zip(left, pool.map(measure, left)):
             scores[key(job)] = strength
             args.scores.write_text(json.dumps(scores, indent=1) + "\n")
             print(f"{len(scores)} of {len(jobs)}", end="\r", flush=True)
-    table(args.fiberjoin, scores)
+    return args.fiberjoin, scores
 
 
 def key(job):
@@ -54,19 +60,24 @@ def tears(clone, scroll):
 
 
 @cache
+def described(clone, scroll):
+    return json.loads((clone / f"examples/tears/{scroll}.json").read_text())
+
+
+@cache
 def sheet(clone, scroll, name):
-    about = json.loads((clone / f"examples/tears/{scroll}.json").read_text())
+    about = described(clone, scroll)
     one = next(s for s in about["segments"] if s["name"] == name)
     return Segment(name, one["mesh"], one["volume"], about["voxel_um"], about["level"], None, about.get("layer_step", 1))
 
 
-def measured(job):
+def measured(job, layers=published):
     clone, scroll, i = job
     tear = tears(clone, scroll)[i]
     gap = Gap(tear["side"], tear["edge"], tear["centre"], tear["gap_mm"], tuple(tear["strip_mm"]))
     networks = [trained()[k] for k in UNSEEN.get(scroll, (0, 1))]
     candidates = [sheet(clone, scroll, name) for name in tear["names"]]
-    return [round(float(s), 4) for s in strengths(sheet(clone, scroll, tear["source"]), candidates, gap, networks)]
+    return [round(float(s), 4) for s in strengths(sheet(clone, scroll, tear["source"]), candidates, gap, networks, layers)]
 
 
 def outcome(tear, ours):
@@ -80,11 +91,11 @@ def outcome(tear, ours):
         yield [right[strength.argmax()], first, sure, sure and first, fooled]
 
 
-def table(clone, scores):
+def table(clone, scores, scrolls):
     print("| Scroll | Tears | By chance | Fibres only | With the scan | Right when sure | Sure with the right sheet gone |")
     print("| --- | --- | --- | --- | --- | --- | --- |")
     total, count, chance = np.zeros((2, 5), int), 0, 0
-    for scroll in TEARS:
+    for scroll in scrolls:
         found = tears(clone, scroll)
         result = np.array([list(outcome(t, scores[f"{scroll} {i}"])) for i, t in enumerate(found)], int).sum(0)
         by_chance = sum(np.mean(t["right"]) for t in found)

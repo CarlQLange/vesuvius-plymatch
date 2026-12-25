@@ -92,10 +92,18 @@ class Gap:
         return self.side in ("below", "above")
 
 
-def both_sides(source, candidates, gap):
+def published(segment, side, first, left, height, width, beyond_gap):
+    """The layers of a published surface volume in one place, a level finer than the segment, and how thick a layer is."""
+    fine = View(finer(segment), side)
+    spare = fine.length - 2 * View(segment, side).length if fine.flip else 0
+    return window(fine, first + spare, left, height, width), segment.voxel_um
+
+
+def both_sides(source, candidates, gap, layers=published):
     """The strip before the gap, and for each candidate the strip where the source would carry on.
 
     Also the width of the strip and the size of a pixel in mm. Places are the ones fiberjoin compares.
+    `layers` gives the papyrus at a place.
     """
     pixel = source.px_mm
     width, height, across = (round(mm / pixel) for mm in (*gap.strip_mm, gap.gap_mm))
@@ -108,20 +116,18 @@ def both_sides(source, candidates, gap):
     u, v = view.from_pixel(*((gap.centre, gap.edge) if view.swap else (gap.edge, gap.centre)))
     beyond = carried_on(view, u, v, height, u + across + height / 2)
 
-    def strip(segment, first, left, margin, turn):
-        fine = View(finer(segment), gap.side)
-        spare = fine.length - 2 * View(segment, gap.side).length if fine.flip else 0
-        found = window(fine, first + spare, left, deep, 2 * width + 2 * margin)
-        return cut(found[:, ::-1] if turn else found, margin, segment.voxel_um)
+    def strip(segment, first, left, margin, beyond_gap):
+        found, layer_um = layers(segment, gap.side, first, left, deep, 2 * width + 2 * margin, beyond_gap)
+        return cut(found if beyond_gap else found[:, ::-1], margin, layer_um)
 
-    near = strip(source, 2 * (u + 1) - deep, 2 * (v - width // 2) - before, before, True)
+    near = strip(source, 2 * (u + 1) - deep, 2 * (v - width // 2) - before, before, False)
     far = []
     for candidate in candidates:
         there = View(candidate, gap.side)
         a, b = there.from_pixel(*candidate.nearest(beyond)[1])
         a = int(np.clip(round(a - height / 2), 0, max(there.length - height, 0)))
         b = int(np.clip(round(b - width / 2), 0, max(there.width - width, 0)))
-        far.append(strip(candidate, 2 * a, 2 * b - beside, beside, False))
+        far.append(strip(candidate, 2 * a, 2 * b - beside, beside, True))
     return near, far, 2 * width, fine_pixel
 
 

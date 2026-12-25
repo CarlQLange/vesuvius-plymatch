@@ -9,7 +9,7 @@ from fiberjoin.core import MIN_CONFIDENCE, combine
 from fiberjoin.match import match_largest
 
 from .network import CONTEXT, HALVED, trained
-from .strips import PIXEL_UM, SEARCH, Gap, along_fibres, both_sides, moved
+from .strips import PIXEL_UM, SEARCH, Gap, along_fibres, both_sides, moved, published
 
 SLIDES = 6  # ways of putting two strips together wrongly, straight and mirrored, that show what chance gives
 WEIGHTS = tuple(json.loads((Path(__file__).parent / "weights.json").read_text()))
@@ -32,10 +32,10 @@ def match(torn, candidates, side, edge, centre, gap_mm, scan):
     return {"candidates": ranked, "none_of_these": float(none), "match": ranked[0][1] >= MIN_CONFIDENCE}
 
 
-def strengths(source, candidates, gap, networks=None):
+def strengths(source, candidates, gap, networks=None, layers=published):
     """How much better each candidate's fibres match than chance would, in standard deviations of chance."""
     networks = networks or trained()
-    near, far, width, pixel = both_sides(source, candidates, gap)
+    near, far, width, pixel = both_sides(source, candidates, gap, layers)
     scale = pixel * 1000 / PIXEL_UM
     length = int(width * scale) // 64 * 64
     bands_apart = round(gap.gap_mm * 2) + 1
