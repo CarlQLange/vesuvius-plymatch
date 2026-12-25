@@ -5,13 +5,31 @@ from pathlib import Path
 
 import numpy as np
 import torch
-from fiberjoin.core import combine
+from fiberjoin.core import MIN_CONFIDENCE, combine
+from fiberjoin.match import match_largest
 
 from .network import CONTEXT, HALVED, trained
-from .strips import PIXEL_UM, SEARCH, along_fibres, both_sides, moved
+from .strips import PIXEL_UM, SEARCH, Gap, along_fibres, both_sides, moved
 
 SLIDES = 6  # ways of putting two strips together wrongly, straight and mirrored, that show what chance gives
 WEIGHTS = tuple(json.loads((Path(__file__).parent / "weights.json").read_text()))
+
+
+def match(torn, candidates, side, edge, centre, gap_mm, scan):
+    """Rank the candidates by their fibres and by where the scan leads the torn sheet.
+
+    fiberjoin chooses the strip and follows the scan. Gives the candidates as (name, chance of being the one, strength),
+    likeliest first, the chance that none is, and whether the first is likely enough to call a match.
+    """
+    found = match_largest(torn, edge, centre, side, gap_mm, candidates, ct=scan)
+    if found["extension"] != "followed":
+        raise ValueError(f"the sheet can't be followed through the scan here: {found['extension']}")
+    names = [c["name"] for c in found["candidates"]]
+    sheets = {c.name: c for c in candidates}
+    strength = strengths(torn, [sheets[n] for n in names], Gap(side, edge, centre, gap_mm, tuple(found["strip_mm"])))
+    *chance, none = probabilities(strength, [c["from_extension_um"] for c in found["candidates"]])
+    ranked = sorted(zip(names, map(float, chance), map(float, strength)), key=lambda c: -c[1])
+    return {"candidates": ranked, "none_of_these": float(none), "match": ranked[0][1] >= MIN_CONFIDENCE}
 
 
 def strengths(source, candidates, gap, networks=None):

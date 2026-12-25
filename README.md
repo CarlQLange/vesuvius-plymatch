@@ -22,19 +22,28 @@ The networks learned from whole sheets with a gap blanked out, where the neighbo
 
 ## How good it is
 
-[fiberjoin](https://github.com/rotem4997/fiberjoin) published 158 real tears with their candidates and its own answers. These are the same tears, the same candidates and the same rule for weighing fibres against where the scan leads. Only the reading of the fibres differs.
+[fiberjoin](https://github.com/rotem4997/fiberjoin) published 158 real tears with their candidates and its own answers. These are the same tears, the same candidates, the same strip sizes and the same rule for weighing fibres against where the scan leads. Only the reading of the fibres differs. Each pair is fiberjoin / plymatch.
 
-| Scroll | Tears | By chance | Fibres only: fiberjoin / plymatch | With the scan: fiberjoin / plymatch |
+| Scroll | Tears | By chance | Right by fibres only | Right with the scan |
 | --- | --- | --- | --- | --- |
 | PHerc. 1667, never trained on | 51 | 8 | 23 / **44** | 29 / **45** |
 | PHerc. 139, using the network from 172 | 66 | 7 | 27 / **44** | 41 / **48** |
 | PHerc. 172, using the network from 139 | 20 | 3 | 6 / **13** | 8 / **13** |
 | PHerc. 9B, never trained on | 21 | 5 | 6 / **11** | 17 / 17 |
 
-- On PHerc. 9B it adds nothing once the scan is followed too, and on PHerc. 139 alone the gain could be luck.
-- When it was sure, it was right 42 times out of 44. fiberjoin was sure less often, and right 17 times out of 17. So don't join sheets on its word alone.
-- The right answer is usually the torn sheet's own trace on the far side of the tear. A network could be helped by the two sides having been traced and rendered together. In 18 tears a separate trace of the right sheet was available, and it did no worse there.
+On the first three scrolls, the 137 tears fiberjoin set aside for its own test, that is 106 right against 78.
+
+- **It reads the papyrus.** The right answer is usually the torn sheet's own trace beyond the tear, so both sides were traced and rendered together, and a network might recognise that and not the fibres. So every strip of the 137 tears was drawn again from the scan, each with its own random ripple and its own grid. plymatch still led, 94 to 78. Part of the drop from 106 may be the ripple blurring the fibres, and part may be help it had from the shared rendering.
+- **It can be sure and wrong.** It was sure of 47 of the 158 and right in 45, where fiberjoin was sure of 20 and right in all of them. With the right sheet taken out of the list, it was wrongly sure in 2 of 158, fiberjoin in none. Look at a join in the scan before you rely on it.
+- **The gain isn't the same everywhere.** On PHerc. 9B it adds nothing once the scan is followed too, and on PHerc. 139 alone the gain could be luck.
 - "Right" means the same as the published trace, which can be wrong.
+
+To rebuild the table from the published scans, which takes a while and streams a lot of data:
+
+```
+git clone https://github.com/rotem4997/fiberjoin
+plymatch-tears fiberjoin scores.json
+```
 
 ## Install
 
@@ -49,21 +58,29 @@ This installs fiberjoin too, which reads the traces and surface volumes.
 ## Use
 
 ```python
+from fiberjoin.extend import CT
 from fiberjoin.segment import Segment
-from plymatch import Gap, probabilities, strengths
+from plymatch import match
 
 torn = Segment("w030", mesh, volume, voxel_um=2.399, level=3, layer_step=4)
-candidates = [torn, *others]
-
-gap = Gap(side="below", edge=5210, centre=3400, gap_mm=3.0)
-strength = strengths(torn, candidates, gap)
+answer = match(torn, [torn, *others], side="below", edge=5210, centre=3400, gap_mm=3.0, scan=CT(scan, 0.25))
 ```
 
-`mesh` is a tifxyz folder and `volume` its surface volume (OME-Zarr), on disk or at a web address. `edge` is the last pixel before the tear, `centre` the place along it, and `side` where the missing part lies: `below`, `above`, `right` or `left`. Choose the level so that a pixel is about 19 µm; plymatch reads the next finer level itself.
+`mesh` is a tifxyz folder and `volume` its surface volume (OME-Zarr), on disk or at a web address. `scan` is one level of the scan the sheets were traced on, and the number after it turns mesh coordinates into voxels of that level. `edge` is the last pixel before the tear, `centre` the place along it, and `side` where the missing part lies: `below`, `above`, `right` or `left`. Choose the level so that a pixel is about 19 µm; plymatch reads the next finer level itself.
 
-`probabilities(strength, distance_um)` weighs the strengths against how far each candidate lies from where the scan leads the sheet, in micrometres, which fiberjoin works out. The last value it returns is the chance that none of them is right.
+The answer lists the candidates, likeliest first, each with its chance of being the one and the strength of its fibres. It also gives the chance that none of them is right, and says whether the first is likely enough to call a match.
 
-One tear takes about half a minute to two minutes, and reads a few hundred MB of surface volume. If you give the segments a cache folder, it will grow large.
+For the fibres alone, without the scan:
+
+```python
+from plymatch import Gap, strengths
+
+strengths(torn, others, Gap("below", edge=5210, centre=3400, gap_mm=3.0, strip_mm=(48, 5)))
+```
+
+`strip_mm` is how wide a strip to compare along the tear, and how far it reaches away from it. It matters a lot: one tear in PHerc. 1667 has a strength of 13.9 with the largest strip and 7.5 with the smallest. Use (48, 5) where there's enough papyrus, then (48, 3), then (24, 3). `match` chooses this for you, by fiberjoin's rule, and the table above used the same choice.
+
+One tear takes about half a minute to two minutes and reads a few hundred MB of surface volume. If you give the segments a cache folder, it will grow large.
 
 ## Credits
 
