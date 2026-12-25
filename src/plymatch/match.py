@@ -5,7 +5,7 @@ from pathlib import Path
 
 import numpy as np
 import torch
-from fiberjoin.core import MIN_CONFIDENCE, combine
+from fiberjoin.core import combine
 from fiberjoin.match import match_largest
 
 from .network import CONTEXT, HALVED, trained
@@ -19,7 +19,7 @@ def match(torn, candidates, side, edge, centre, gap_mm, scan):
     """Rank the candidates by their fibres and by where the scan leads the torn sheet.
 
     fiberjoin chooses the strip and follows the scan. Gives the candidates as (name, chance of being the one, strength),
-    likeliest first, the chance that none is, and whether the first is likely enough to call a match.
+    likeliest first, and the chance that none is. This ranks them. To decide on a join, use `join`, which asks both sides.
     """
     found = match_largest(torn, edge, centre, side, gap_mm, candidates, ct=scan)
     if found["extension"] != "followed":
@@ -29,7 +29,7 @@ def match(torn, candidates, side, edge, centre, gap_mm, scan):
     strength = strengths(torn, [sheets[n] for n in names], Gap(side, edge, centre, gap_mm, tuple(found["strip_mm"])))
     *chance, none = probabilities(strength, [c["from_extension_um"] for c in found["candidates"]])
     ranked = sorted(zip(names, map(float, chance), map(float, strength)), key=lambda c: -c[1])
-    return {"candidates": ranked, "none_of_these": float(none), "match": ranked[0][1] >= MIN_CONFIDENCE}
+    return {"candidates": ranked, "none_of_these": float(none)}
 
 
 def strengths(source, candidates, gap, networks=None, layers=published):
