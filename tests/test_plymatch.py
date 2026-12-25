@@ -3,6 +3,7 @@ import pytest
 import torch
 
 from plymatch import probabilities
+from plymatch.join import agreed
 from plymatch.network import CONTEXT, trained
 from plymatch.strips import BANDS, DEPTHS, Strip, along_fibres, cut, moved, smoothest, window
 
@@ -71,3 +72,16 @@ def test_a_near_match_beats_a_far_one_and_nothing_beats_noise():
     likely = probabilities([6.0, 0.2, 0.1], [20.0, 100.0, 300.0])
     assert likely.sum() == pytest.approx(1) and likely.argmax() == 0
     assert probabilities([0.1, 0.0], [900.0, 900.0]).argmax() == 2
+
+
+def test_joins_only_when_each_side_leads_to_the_other():
+    sure, unsure = [("a", 0.95, 8.0), ("b", 0.02, 0.1)], [("a", 0.1, 1.0), ("b", 0.6, 3.0)]
+    assert agreed(sure, {"a"}, sure, {"a"})["join"]
+    assert not agreed(sure, {"a"}, unsure, {"a"})["join"]
+    assert not agreed(sure, {"b"}, sure, {"a"})["join"]
+
+
+def test_traces_of_the_same_piece_share_their_chance():
+    split = [("a", 0.48, 8.0), ("a again", 0.48, 8.0), ("b", 0.02, 0.1)]
+    assert agreed(split, {"a", "a again"}, split, {"a", "a again"})["join"]
+    assert not agreed(split, {"a"}, split, {"a"})["join"]
