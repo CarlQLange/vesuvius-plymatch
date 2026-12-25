@@ -46,6 +46,14 @@ git -C fiberjoin checkout 4d9455b
 plymatch-tears fiberjoin scores.json
 ```
 
+To rebuild the 94, which draws every strip from the scan and takes a few hours and about 3 GB of memory for each worker:
+
+```
+plymatch-redraw fiberjoin redrawn.json
+```
+
+Both commands skip what is already in the JSON file, so they can be stopped and started again.
+
 ## Install
 
 Python 3.12 or later.
