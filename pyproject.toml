@@ -10,6 +10,9 @@ dependencies = [
   "fiberjoin[compressed] @ git+https://github.com/rotem4997/fiberjoin",
 ]
 
+[project.optional-dependencies]
+pictures = ["matplotlib"]
+
 [dependency-groups]
 dev = ["pytest"]
 
