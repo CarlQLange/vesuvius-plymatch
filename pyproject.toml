@@ -1,0 +1,21 @@
+[project]
+name = "plymatch"
+version = "0.1.0"
+description = "Tell which sheet of a Herculaneum scroll carries on across a tear, by its fibres"
+readme = "README.md"
+requires-python = ">=3.12"
+license = "MIT"
+dependencies = [
+  "numpy", "scipy", "torch",
+  "fiberjoin[compressed] @ git+https://github.com/rotem4997/fiberjoin",
+]
+
+[dependency-groups]
+dev = ["pytest"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.metadata]
+allow-direct-references = true
