@@ -31,7 +31,7 @@ The networks learned from whole sheets with a gap blanked out, where the neighbo
 | PHerc. 172, using the network from 139 | 20 | 3 | 6 / **13** | 8 / **13** |
 | PHerc. 9B, never trained on | 21 | 5 | 6 / **11** | 17 / 17 |
 
-On the first three scrolls, the 137 tears fiberjoin set aside for its own test, that is 106 right against 78.
+On the first three scrolls that is 106 right against 78, out of 137 tears. fiberjoin set aside 239 there for its own test and could measure 137. The others had too little papyrus beside the tear, or the right sheet couldn't be compared.
 
 - **It reads the papyrus.** The right answer is usually the torn sheet's own trace beyond the tear, so both sides were traced and rendered together, and a network might recognise that and not the fibres. So every strip of the 137 tears was drawn again from the scan, each with its own random ripple and its own grid. plymatch still led, 94 to 78. Part of the drop from 106 may be the ripple blurring the fibres, and part may be help it had from the shared rendering.
 - **It can be sure and wrong.** It was sure of 47 of the 158 and right in 45, where fiberjoin was sure of 20 and right in all of them. With the right sheet taken out of the list, it was wrongly sure in 2 of 158, fiberjoin in none. Look at a join in the scan before you rely on it.
@@ -42,6 +42,7 @@ To rebuild the table from the published scans, which takes a while and streams a
 
 ```
 git clone https://github.com/rotem4997/fiberjoin
+git -C fiberjoin checkout 4d9455b
 plymatch-tears fiberjoin scores.json
 ```
 
@@ -53,7 +54,7 @@ Python 3.12 or later.
 pip install .
 ```
 
-This installs fiberjoin too, which reads the traces and surface volumes.
+This installs fiberjoin too, which reads the traces and surface volumes. It is held at the version the figures here were made with.
 
 ## Use
 
