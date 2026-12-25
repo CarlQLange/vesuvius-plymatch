@@ -84,7 +84,7 @@ class Gap:
     edge: int
     centre: int
     gap_mm: float
-    strip_mm: tuple = (24.0, 3.0)
+    strip_mm: tuple  # width along the gap and height away from it that fiberjoin compared
 
     @property
     def upright(self):
