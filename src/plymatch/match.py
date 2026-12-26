@@ -61,11 +61,7 @@ def strengths(source, candidates, gap, networks=None, layers=published):
 
 
 def compared(networks, patterns, far, lean, length, bands_apart, scale, pixel, upright):
-    strip, far_lean = along_fibres(far, pixel)
-    # each lean points away from the gap, so fibres that run straight across have opposite ones
-    drift = 0.5 * (np.median(far_lean) - np.median(lean)) * bands_apart
-    at = np.arange(length + 2 * (SEARCH + CONTEXT)) + far.margin * scale + drift - SEARCH - CONTEXT
-    strip = (moved(strip, at) * ((at >= 0) & (at < strip.shape[-1] - 1))).astype(np.float32)
+    strip = across_from(far, lean, length, bands_apart, scale, pixel)
     half, edge = length // HALVED, CONTEXT // HALVED
     slides = [half * k // (SLIDES + 1) for k in range(1, SLIDES + 1)]
     scores, chance = [], []
@@ -76,6 +72,15 @@ def compared(networks, patterns, far, lean, length, bands_apart, scale, pixel, u
         scores.append(net.agreement(near, straight))
         chance.append([net.agreement(near, torch.roll(p, -s, -1)) for p in (straight, mirrored) for s in slides])
     return scores, chance
+
+
+def across_from(far, lean, length, bands_apart, scale, pixel, search=SEARCH):
+    """The far strip on the networks' grid, moved to where straight fibres from the near one would arrive."""
+    strip, far_lean = along_fibres(far, pixel)
+    # each lean points away from the gap, so fibres that run straight across have opposite ones
+    drift = 0.5 * (np.median(far_lean) - np.median(lean)) * bands_apart
+    at = np.arange(length + 2 * (search + CONTEXT)) + far.margin * scale + drift - search - CONTEXT
+    return (moved(strip, at) * ((at >= 0) & (at < strip.shape[-1] - 1))).astype(np.float32)
 
 
 def probabilities(strength, distance_um):

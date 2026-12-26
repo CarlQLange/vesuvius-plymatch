@@ -36,13 +36,13 @@ def join(one, other, candidates, gap_mm, scan):
     return agreed(one.matched(candidates, gap_mm, scan), other.names, other.matched(candidates, gap_mm, scan), one.names)
 
 
-def agreed(there, names_there, back, names_back):
+def agreed(there, names_there, back, names_back, bar=JOIN_AT):
     """The chance that two pieces join, from the ranked candidates of each side and the names of the piece it should reach."""
     ways = [(there, names_there), (back, names_back)]
     each_leads = all(max(ranked, key=lambda c: c[1])[0] in names for ranked, names in ways)
     odds = np.mean([log_odds(sum(c[1] for c in ranked if c[0] in names)) for ranked, names in ways])
     chance = float(1 / (1 + np.exp(-odds)))
-    return {"join": bool(each_leads and chance >= JOIN_AT), "chance": chance}
+    return {"join": bool(each_leads and chance >= bar), "chance": chance}
 
 
 def log_odds(chance, least=1e-9):

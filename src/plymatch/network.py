@@ -53,20 +53,24 @@ class Matcher(nn.Module):
 
     def agreement(self, near, far):
         """How well two patterns agree, summed over every alignment that changes smoothly along the strip."""
+        chunks = near.shape[-1] // CHUNK
+        return float(self.agreements(near[None], far[None])[0, 0]) / chunks
+
+    def agreements(self, near, far):
+        """The same for every pair of some near and some far patterns, and not yet divided by the length."""
         length = near.shape[-1]
         shifts = range(far.shape[-1] - length + 1)
-        alike = torch.stack([(near[:, ::STRIDE] * far[:, s : s + length : STRIDE]).sum(0) for s in shifts])
-        alike = F.avg_pool1d(alike[None], CHUNK // STRIDE)[0]
-        chunks = alike.shape[-1]
+        alike = torch.stack([torch.einsum("ndx,mdx->nmx", near[..., ::STRIDE], far[..., s : s + length : STRIDE]) for s in shifts], 2)
+        alike = F.avg_pool1d(alike.flatten(0, 1), CHUNK // STRIDE).unflatten(0, alike.shape[:2])
         alike, cost = alike * self.tau.exp() * CHUNK / 8, F.softplus(self.pen)
-        total = alike[:, 0]
-        for t in range(1, chunks):
+        total = alike[..., 0]
+        for t in range(1, alike.shape[-1]):
             wide = F.pad(total, (STEEPEST, STEEPEST), value=-1e4)
             ways = [
-                wide[STEEPEST + k : STEEPEST + k + len(total)] - cost * abs(k) for k in range(-STEEPEST, STEEPEST + 1)
+                wide[..., STEEPEST + k : STEEPEST + k + len(shifts)] - cost * abs(k) for k in range(-STEEPEST, STEEPEST + 1)
             ]
-            total = torch.logsumexp(torch.stack(ways), 0) + alike[:, t]
-        return float(torch.logsumexp(total, -1)) / chunks
+            total = torch.logsumexp(torch.stack(ways), 0) + alike[..., t]
+        return torch.logsumexp(total, -1)
 
 
 @cache

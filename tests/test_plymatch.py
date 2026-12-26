@@ -3,7 +3,9 @@ import pytest
 import torch
 
 from plymatch import probabilities
+from plymatch.drawn import LAYERS, Drawn
 from plymatch.join import agreed
+from plymatch.joins import cuts, joined, places
 from plymatch.network import CONTEXT, trained
 from plymatch.strips import BANDS, DEPTHS, Strip, along_fibres, cut, moved, smoothest, window
 
@@ -85,3 +87,36 @@ def test_traces_of_the_same_piece_share_their_chance():
     split = [("a", 0.48, 8.0), ("a again", 0.48, 8.0), ("b", 0.02, 0.1)]
     assert agreed(split, {"a", "a again"}, split, {"a", "a again"})["join"]
     assert not agreed(split, {"a"}, split, {"a"})["join"]
+
+
+def test_a_right_join_is_counted_and_a_wrong_one_is_not():
+    clear = lambda best: {"names": list("abcd"), "from_extension_um": [20 if n == best else 600 for n in "abcd"]} | {
+        tool: [9.0 if n == best else 0.0 for n in "abcd"] for tool in ("fiberjoin", "plymatch")
+    }
+    place = {"torn": {"near": ["a"], "beyond": ["a"]}, "neighbour": {"near": ["b"], "beyond": ["b"]}}
+    found = [(place, {"torn": clear("a"), "beyond": clear("a"), "neighbour": clear("b")})]
+    assert joined("plymatch", found) == [(1, 1), (0, 1), (0, 1)]
+    missing = cuts("plymatch", *found[0])[2]
+    assert "a" not in dict(missing[0]) and "b" not in dict(missing[2])
+
+
+def test_places_are_whole():
+    for place in places():
+        names = set(place["candidates"])
+        assert names | {piece["sheet"] for piece in place["pieces"].values()} == set(place["sheets"])
+        assert set(place["torn"]["near"] + place["torn"]["beyond"] + place["neighbour"]["near"] + place["neighbour"]["beyond"]) <= names
+
+
+def test_a_drawn_sheet_lies_in_the_middle_layer(tmp_path):
+    class Scan:
+        scale, cache, shape = 0.25, tmp_path, np.array([200, 200, 200])
+
+        def box(self, first, end):
+            solid = np.zeros(self.shape, np.uint8)
+            solid[:, :, 50] = 200
+            return solid[tuple(map(slice, first, end))]
+
+    row, column = np.mgrid[:30, :30] * 20.0 + 40
+    nodes = np.stack([np.full_like(row, 200), column, row], -1).astype(np.float32)
+    layers = Drawn("flat", nodes, Scan(), 2.4).window(10, 10, 20, 20)
+    assert layers.mean((1, 2)).argmax() == LAYERS // 2 and layers[LAYERS // 2].min() == 200

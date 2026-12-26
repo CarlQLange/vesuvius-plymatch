@@ -49,8 +49,8 @@ def scan(url, scale):
 class Scan(CT):
     """fiberjoin's reader, made quicker for the many points of a strip that lie close together."""
 
-    def __init__(self, url, scale):
-        super().__init__(url, scale)
+    def __init__(self, url, scale, cache=None):
+        super().__init__(url, scale, cache)
         self.kept = OrderedDict()
 
     def block(self, key):

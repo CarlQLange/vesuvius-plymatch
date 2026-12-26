@@ -26,7 +26,7 @@ For each tear, plymatch
 
 The result is a strength: how many standard deviations the match stands above chance. plymatch then weighs the strength against how close each sheet lies to where the scan leads, using fiberjoin's rule with weights fitted to its own strengths, and gives each sheet a chance of being the right one.
 
-There are two networks of 370 KB each, one trained on PHerc. 139 and one on PHerc. 172. They learned from whole sheets with a gap blanked out, where the wrong answer was a neighbouring sheet at the same place.
+There are two networks of 370 KB each, one trained on PHerc. 139 and one on PHerc. 172. They learned from whole sheets with a gap blanked out, where the wrong answer was a neighbouring sheet at the same place. The weights come with the package, and the code that trained them doesn't yet.
 
 ## Results
 
@@ -189,7 +189,7 @@ This repeats the first 12 of the 45 badly cracked places in Scroll 1:
 plymatch-joins traces answers.json
 ```
 
-They're listed in the random order they were drawn in, so the first 12 aren't picked for how they come out. Expect plymatch to make 3 right joins of the 11 that can be tried and fiberjoin none, with none wrong of 8. It takes about half an hour with two workers, after fetching about 1.5 GB of traces, which take 5 GB on disk. `--all` does all 70 places, hidden gaps included, in one and a half to two hours. Each worker needs about 3 GB of memory and 6 GB of disk, which it gives back.
+They're listed in the random order they were drawn in, so the first 12 aren't picked for how they come out. Expect plymatch to make 3 right joins of the 11 that can be tried and fiberjoin none, with none wrong of 8. It takes about half an hour with two workers, after fetching about 1.5 GB of traces, which take 5 GB on disk. `--all` does all 70 places, hidden gaps included, in a few hours. Each worker needs about 3 GB of memory and 6 GB of disk, which it gives back.
 
 `python -m plymatch.choose traces` draws the 70 places again by the rule and the random seeds that were fixed before the test, and checks them against the list that comes with plymatch.
 
