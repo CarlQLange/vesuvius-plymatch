@@ -2,7 +2,7 @@
 
 import argparse
 import json
-from concurrent.futures import ProcessPoolExecutor
+from concurrent.futures import ProcessPoolExecutor, as_completed
 from functools import cache
 from multiprocessing import get_context
 from pathlib import Path
@@ -38,20 +38,21 @@ def measured_by(measure, name, about, scrolls):
     parser.add_argument("--workers", type=int, default=2)
     args = parser.parse_args()
 
-    jobs = [(args.fiberjoin, scroll, i) for scroll in scrolls for i in range(len(tears(args.fiberjoin, scroll)))]
-    scores = json.loads(args.scores.read_text()) if args.scores.exists() else {}
-    left = [job for job in jobs if key(job) not in scores]
-    with ProcessPoolExecutor(args.workers, get_context("spawn"), initializer=torch.set_num_threads, initargs=(1,)) as pool:
-        for job, strength in zip(left, pool.map(measure, left)):
-            scores[key(job)] = strength
-            args.scores.write_text(json.dumps(scores, indent=1) + "\n")
-            print(f"{len(scores)} of {len(jobs)}", end="\r", flush=True)
-    return args.fiberjoin, scores
+    jobs = {f"{s} {i}": (args.fiberjoin, s, i) for s in scrolls for i in range(len(tears(args.fiberjoin, s)))}
+    return args.fiberjoin, resumed(measure, jobs, args.scores, args.workers)
 
 
-def key(job):
-    _, scroll, i = job
-    return f"{scroll} {i}"
+def resumed(measure, jobs, path, workers):
+    """Measure the named jobs that the JSON file at `path` doesn't hold yet, and add them to it as they finish."""
+    done = json.loads(path.read_text()) if path.exists() else {}
+    left = {name: job for name, job in jobs.items() if name not in done}
+    with ProcessPoolExecutor(workers, get_context("spawn"), initializer=torch.set_num_threads, initargs=(1,)) as pool:
+        running = {pool.submit(measure, job): name for name, job in left.items()}
+        for finished in as_completed(running):
+            done[running[finished]] = finished.result()
+            path.write_text(json.dumps(done, indent=1) + "\n")
+            print(f"{len(done)} of {len(jobs)}", end="\r", flush=True)
+    return done
 
 
 @cache

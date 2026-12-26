@@ -1,4 +1,4 @@
-"""Which of several sheets carries on the fibres of a torn one."""
+"""Which of several sheets carries on the fibres of a broken one."""
 
 import json
 from pathlib import Path
@@ -15,18 +15,19 @@ SLIDES = 6  # ways of putting two strips together wrongly, straight and mirrored
 WEIGHTS = tuple(json.loads((Path(__file__).parent / "weights.json").read_text()))
 
 
-def match(torn, candidates, side, edge, centre, gap_mm, scan):
-    """Rank the candidates by their fibres and by where the scan leads the torn sheet.
+def match(source, candidates, side, edge, centre, gap_mm, scan, networks=None):
+    """Rank the candidates by their fibres and by where the scan leads the broken sheet.
 
     fiberjoin chooses the strip and follows the scan. Gives the candidates as (name, chance of being the one, strength),
     likeliest first, and the chance that none is. This ranks them. To decide on a join, use `join`, which asks both sides.
     """
-    found = match_largest(torn, edge, centre, side, gap_mm, candidates, ct=scan)
+    found = match_largest(source, edge, centre, side, gap_mm, candidates, ct=scan)
     if found["extension"] != "followed":
         raise ValueError(f"the sheet can't be followed through the scan here: {found['extension']}")
     names = [c["name"] for c in found["candidates"]]
     sheets = {c.name: c for c in candidates}
-    strength = strengths(torn, [sheets[n] for n in names], Gap(side, edge, centre, gap_mm, tuple(found["strip_mm"])))
+    gap = Gap(side, edge, centre, gap_mm, tuple(found["strip_mm"]))
+    strength = strengths(source, [sheets[n] for n in names], gap, networks)
     *chance, none = probabilities(strength, [c["from_extension_um"] for c in found["candidates"]])
     ranked = sorted(zip(names, map(float, chance), map(float, strength)), key=lambda c: -c[1])
     return {"candidates": ranked, "none_of_these": float(none)}
@@ -60,11 +61,7 @@ def strengths(source, candidates, gap, networks=None, layers=published):
 
 
 def compared(networks, patterns, far, lean, length, bands_apart, scale, pixel, upright):
-    strip, far_lean = along_fibres(far, pixel)
-    # each lean points away from the gap, so fibres that run straight across have opposite ones
-    drift = 0.5 * (np.median(far_lean) - np.median(lean)) * bands_apart
-    at = np.arange(length + 2 * (SEARCH + CONTEXT)) + far.margin * scale + drift - SEARCH - CONTEXT
-    strip = (moved(strip, at) * ((at >= 0) & (at < strip.shape[-1] - 1))).astype(np.float32)
+    strip = across_from(far, lean, length, bands_apart, scale, pixel)
     half, edge = length // HALVED, CONTEXT // HALVED
     slides = [half * k // (SLIDES + 1) for k in range(1, SLIDES + 1)]
     scores, chance = [], []
@@ -75,6 +72,15 @@ def compared(networks, patterns, far, lean, length, bands_apart, scale, pixel, u
         scores.append(net.agreement(near, straight))
         chance.append([net.agreement(near, torch.roll(p, -s, -1)) for p in (straight, mirrored) for s in slides])
     return scores, chance
+
+
+def across_from(far, lean, length, bands_apart, scale, pixel, search=SEARCH):
+    """The far strip on the networks' grid, moved to where straight fibres from the near one would arrive."""
+    strip, far_lean = along_fibres(far, pixel)
+    # each lean points away from the gap, so fibres that run straight across have opposite ones
+    drift = 0.5 * (np.median(far_lean) - np.median(lean)) * bands_apart
+    at = np.arange(length + 2 * (search + CONTEXT)) + far.margin * scale + drift - search - CONTEXT
+    return (moved(strip, at) * ((at >= 0) & (at < strip.shape[-1] - 1))).astype(np.float32)
 
 
 def probabilities(strength, distance_um):

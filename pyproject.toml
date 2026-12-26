@@ -1,18 +1,19 @@
 [project]
 name = "plymatch"
 version = "0.1.0"
-description = "Tell which sheet of a Herculaneum scroll carries on across a tear, by its fibres"
+description = "Tell which sheet of a Herculaneum scroll carries on across a break, by its fibres"
 readme = "README.md"
 requires-python = ">=3.12"
 license = "MIT"
 license-files = ["LICENSE"]
 dependencies = [
-  "numpy", "scipy", "torch",
+  "numpy", "scipy", "tifffile", "torch",
   "fiberjoin[compressed] @ git+https://github.com/rotem4997/fiberjoin@4d9455b7547828dcace62ec214911b9a3ad19a1a",
 ]
 
 [project.scripts]
 plymatch-tears = "plymatch.tears:main"
+plymatch-joins = "plymatch.joins:main"
 plymatch-redraw = "plymatch.redraw:main"
 
 [project.optional-dependencies]

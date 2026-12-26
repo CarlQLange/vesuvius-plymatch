@@ -94,9 +94,14 @@ class Gap:
 
 def published(segment, side, first, left, height, width, beyond_gap):
     """The layers of a published surface volume in one place, a level finer than the segment, and how thick a layer is."""
-    fine = View(finer(segment), side)
-    spare = fine.length - 2 * View(segment, side).length if fine.flip else 0
-    return window(fine, first + spare, left, height, width), segment.voxel_um
+    return placed(finer(segment), segment, side, first, left, height, width), segment.voxel_um
+
+
+def placed(fine, segment, side, first, left, height, width):
+    """A window of a segment with pixels half the size, counted from the segment's own far end."""
+    view = View(fine, side)
+    spare = view.length - 2 * View(segment, side).length if view.flip else 0
+    return window(view, first + spare, left, height, width)
 
 
 def both_sides(source, candidates, gap, layers=published):
