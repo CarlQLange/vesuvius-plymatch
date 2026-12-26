@@ -55,6 +55,8 @@ The gain isn't the same everywhere. On PHerc. 9B there is none once the scan is 
 
 fiberjoin set aside 239 tears in the first three scrolls for its own test and could measure 137 of them. The others had too little papyrus beside the tear, or the right sheet couldn't be compared.
 
+fiberjoin's author also ran [windcon](https://github.com/praysimanjuntak/windcon), which follows sheets through slices of the scan, on these tears. On the 137 it joined 10 right and 1 wrong, where fiberjoin was sure of 17, all right, and plymatch of 44, with 42 right. windcon wasn't made to jump gaps this size. It can also try tears the other two can't measure, and joined 6 right and 4 wrong of those 102.
+
 "Right" means the same as the published trace, which can be wrong.
 
 The 94 comes from a check on ourselves. The right answer is usually the broken sheet's own trace beyond the tear, so both sides were traced and rendered together, and a network might recognise that and not the fibres. So every strip of the 137 tears was drawn again from the scan, each with its own random ripple and its own grid. fiberjoin's 78 is still on the undisturbed strips. Part of the drop from 106 may be the ripple blurring the fibres, and part may be help plymatch had from the shared rendering.
@@ -86,7 +88,7 @@ In the upper one each side picks the other, so plymatch joins them. In the lower
 - Most places stay open: 28 of the 38.
 - The wrong joins on offer led to a neighbouring sheet. None made in 33 still allows a true rate of up to about 9%.
 - fiberjoin's version here was 0.6.0. It is cautious, and its bar for being sure wasn't set for this test. At 6 or 7 of the 10 places plymatch joined, depending on whose surface images it's given, fiberjoin also led to the right sheet from both sides and wasn't sure enough to join. That's why the best setting for each is given too.
-- Where 2 mm of whole papyrus was hidden instead, plymatch made 16 right joins of 25 and fiberjoin 5, with none wrong of 23 for either. How often each ranks the right sheet first is too close to call there, 60 against 54 of 70.
+- Where 2 mm of whole papyrus was hidden instead, plymatch made 16 right joins of 25 and fiberjoin 5, with none wrong of 23 for either. With the best setting for each, chosen afterwards, it's 17 against 10. How often each ranks the right sheet first is too close to call there, 60 against 54 of 70.
 - These are single joins.
 
 ## Install
@@ -94,8 +96,11 @@ In the upper one each side picks the other, so plymatch joins them. In the lower
 Python 3.12 or later. From this folder:
 
 ```
+pip install torch --index-url https://download.pytorch.org/whl/cpu
 pip install .
 ```
+
+The first line gets PyTorch for an ordinary processor. Without it, pip on Linux also fetches about 5 GB of graphics card libraries.
 
 This installs fiberjoin too, which reads the traces and surface volumes. It is held at the version the figures here were made with.
 
@@ -189,7 +194,7 @@ This repeats the first 12 of the 45 badly cracked places in Scroll 1:
 plymatch-joins traces answers.json
 ```
 
-They're listed in the random order they were drawn in, so the first 12 aren't picked for how they come out. Expect plymatch to make 3 right joins of the 11 that can be tried and fiberjoin none, with none wrong of 8. It takes about half an hour with two workers, after fetching about 1.5 GB of traces, which take 5 GB on disk. `--all` does all 70 places, hidden gaps included, in a few hours. Each worker needs about 3 GB of memory and 6 GB of disk, which it gives back.
+They're listed in the random order they were drawn in, so the first 12 aren't picked for how they come out. Expect plymatch to make 3 right joins of the 11 that can be tried and fiberjoin none, with none wrong of 8. It takes about half an hour with two workers, after fetching about 1.5 GB of traces, which take 5 GB on disk. `--all` does all 70 places, hidden gaps included, in a few hours. Each worker needs about 4 GB of memory, with 2 GB more for the command itself, and 6 GB of disk. The disk space is given back at the end, but a run that is killed leaves its files in the temporary folder.
 
 `python -m plymatch.choose traces` draws the 70 places again by the rule and the random seeds that were fixed before the test, and checks them against the list that comes with plymatch.
 
