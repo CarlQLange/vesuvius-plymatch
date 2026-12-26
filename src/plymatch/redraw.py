@@ -1,6 +1,6 @@
 """Measure the tears again on strips drawn straight from the scan, so that the two sides of a tear share no rendering.
 
-The right answer is usually the torn sheet's own trace, so the published strips on both sides of a tear come from one mesh
+The right answer is usually the broken sheet's own trace, so the published strips on both sides of a tear come from one mesh
 and one rendering, and a network might recognise that. Here every strip is drawn on its own copy of the surface: smoothed,
 rippled in depth, warped sideways, and on a pixel grid of its own.
 """

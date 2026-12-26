@@ -1,7 +1,7 @@
 [project]
 name = "plymatch"
 version = "0.1.0"
-description = "Tell which sheet of a Herculaneum scroll carries on across a tear, by its fibres"
+description = "Tell which sheet of a Herculaneum scroll carries on across a break, by its fibres"
 readme = "README.md"
 requires-python = ">=3.12"
 license = "MIT"

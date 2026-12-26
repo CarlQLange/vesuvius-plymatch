@@ -1,4 +1,4 @@
-"""A torn sheet with different sheets laid against it, to judge a match by eye."""
+"""A broken sheet with different sheets laid against it, to judge a match by eye."""
 
 import numpy as np
 from fiberjoin.segment import View

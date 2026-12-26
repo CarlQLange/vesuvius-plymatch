@@ -1,4 +1,4 @@
-"""Whether two pieces of papyrus, one on each side of a tear, are the same sheet."""
+"""Whether two pieces of papyrus, one on each side of a break, are the same sheet."""
 
 from dataclasses import dataclass
 
@@ -12,7 +12,7 @@ JOIN_AT = 0.8  # fiberjoin's bar, kept before the test on Scroll 1
 
 @dataclass(frozen=True)
 class Piece:
-    """A sheet that stops at a tear: its last pixel, the place along the tear, and where the missing part lies.
+    """A sheet that stops at a break: its last pixel, the place along the break, and where the missing part lies.
 
     `also` names other candidates that trace this same piece.
     """
@@ -32,7 +32,7 @@ class Piece:
 
 
 def join(one, other, candidates, gap_mm, scan):
-    """Match from both sides of a tear and join the pieces only if each leads to the other."""
+    """Match from both sides of a break and join the pieces only if each leads to the other."""
     return agreed(one.matched(candidates, gap_mm, scan), other.names, other.matched(candidates, gap_mm, scan), one.names)
 
 

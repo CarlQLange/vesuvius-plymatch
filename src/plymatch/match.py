@@ -1,4 +1,4 @@
-"""Which of several sheets carries on the fibres of a torn one."""
+"""Which of several sheets carries on the fibres of a broken one."""
 
 import json
 from pathlib import Path
@@ -15,19 +15,19 @@ SLIDES = 6  # ways of putting two strips together wrongly, straight and mirrored
 WEIGHTS = tuple(json.loads((Path(__file__).parent / "weights.json").read_text()))
 
 
-def match(torn, candidates, side, edge, centre, gap_mm, scan, networks=None):
-    """Rank the candidates by their fibres and by where the scan leads the torn sheet.
+def match(source, candidates, side, edge, centre, gap_mm, scan, networks=None):
+    """Rank the candidates by their fibres and by where the scan leads the broken sheet.
 
     fiberjoin chooses the strip and follows the scan. Gives the candidates as (name, chance of being the one, strength),
     likeliest first, and the chance that none is. This ranks them. To decide on a join, use `join`, which asks both sides.
     """
-    found = match_largest(torn, edge, centre, side, gap_mm, candidates, ct=scan)
+    found = match_largest(source, edge, centre, side, gap_mm, candidates, ct=scan)
     if found["extension"] != "followed":
         raise ValueError(f"the sheet can't be followed through the scan here: {found['extension']}")
     names = [c["name"] for c in found["candidates"]]
     sheets = {c.name: c for c in candidates}
     gap = Gap(side, edge, centre, gap_mm, tuple(found["strip_mm"]))
-    strength = strengths(torn, [sheets[n] for n in names], gap, networks)
+    strength = strengths(source, [sheets[n] for n in names], gap, networks)
     *chance, none = probabilities(strength, [c["from_extension_um"] for c in found["candidates"]])
     ranked = sorted(zip(names, map(float, chance), map(float, strength)), key=lambda c: -c[1])
     return {"candidates": ranked, "none_of_these": float(none)}

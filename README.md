@@ -1,18 +1,18 @@
 # plymatch
 
-Software that unrolls a Herculaneum scroll from its scan follows each sheet of papyrus through the roll. Where a sheet is torn it loses its place, because several other sheets lie within a fraction of a millimetre of the torn edge. plymatch compares the papyrus fibres on both sides of the tear and ranks the nearby sheets by how well each one carries the pattern on. It can also join two torn pieces, which it does only when each side leads to the other.
+Software that unrolls a Herculaneum scroll from its scan follows each sheet of papyrus through the roll. Where a sheet is badly cracked or broken it can lose its place, because several other sheets lie within a fraction of a millimetre. plymatch compares the papyrus fibres on both sides of the break and ranks the nearby sheets by how well each one carries the pattern on. It can also join two pieces, which it does only when each side leads to the other.
 
 It runs on an ordinary processor, with no graphics card.
 
-![A slice along PHerc. 139, and a close-up in which a torn sheet stops and 11 others lie beyond the tear](docs/problem.jpg)
+![A slice along PHerc. 139, and a close-up in which a sheet breaks up and 11 lie beyond the break](docs/problem.jpg)
 
-The yellow line is a sheet that somebody has traced as far as the tear. The white lines are the 11 traced sheets on the far side. This is the first PHerc. 139 tear in the list we test on.
+The yellow line is a sheet that has been traced as far as the break. The white lines are the 11 traced sheets on the far side. This is the first PHerc. 139 tear in the list we test on.
 
 ## How it works
 
 Papyrus is made of two layers of reed strips, one laid across the other, so every sheet has its own pattern of thick and thin fibres. The fibres that run towards the tear should pick up again on the far side, in the same places and with the same spacing.
 
-![The torn sheet above each tool's choice, and plymatch's score for all 11 sheets](docs/fibres.jpg)
+![The broken sheet above each tool's choice, and plymatch's score for all 11 sheets](docs/fibres.jpg)
 
 This is the same tear, seen from the front of the sheet. The pictures show 6 mm of the 24 mm that were compared, at the place where plymatch found its choice most alike, with each sheet slid sideways to where it fits best. The fibres that count are the ones running up and down. They're hard to judge by eye, so take the picture as an illustration of what is compared and not as proof.
 
@@ -36,9 +36,11 @@ Nothing here shows that a whole unrolling gets better. We tried cutting a publis
 
 ### Picking the sheet
 
-On 137 published tears in three scrolls, plymatch picks the right sheet 106 times, against 78 for fiberjoin, the best public tool we know of. When we redrew plymatch's strips separately from the scan, it still led, 94 to 78.
+On 137 places fiberjoin's author published as tears, in three scrolls, plymatch picks the right sheet 106 times, against 78 for fiberjoin, the best public tool we know of. When we redrew plymatch's strips separately from the scan, it still led, 94 to 78.
 
 ![One square for each of the 158 tears, by which tool was right](docs/every-tear.jpg)
+
+A tear here is a 2 or 3 mm stretch of traced sheet where breaks of 0.4 mm or more cut at least 40% of the lines across it, measured over 12 mm (60% on PHerc. 172). So some papyrus can still cross it. Of the ten places in Scroll 1 that plymatch joined, further down, only one is torn right through.
 
 fiberjoin published 158 tears it had measured in four scrolls, with the sheets to choose from and its own answers, which are the ones used here. They date from version 0.3.0, and the current version still reports the same figures. Both tools have the same tears, sheets, strip sizes and form of weighing rule. In the table each pair is fiberjoin / plymatch.
 
@@ -55,7 +57,7 @@ fiberjoin set aside 239 tears in the first three scrolls for its own test and co
 
 "Right" means the same as the published trace, which can be wrong.
 
-The 94 comes from a check on ourselves. The right answer is usually the torn sheet's own trace beyond the tear, so both sides were traced and rendered together, and a network might recognise that and not the fibres. So every strip of the 137 tears was drawn again from the scan, each with its own random ripple and its own grid. fiberjoin's 78 is still on the undisturbed strips. Part of the drop from 106 may be the ripple blurring the fibres, and part may be help plymatch had from the shared rendering.
+The 94 comes from a check on ourselves. The right answer is usually the broken sheet's own trace beyond the tear, so both sides were traced and rendered together, and a network might recognise that and not the fibres. So every strip of the 137 tears was drawn again from the scan, each with its own random ripple and its own grid. fiberjoin's 78 is still on the undisturbed strips. Part of the drop from 106 may be the ripple blurring the fibres, and part may be help plymatch had from the shared rendering.
 
 ![Three tears where the tools chose differently, one per scroll](docs/compare.jpg)
 
@@ -71,19 +73,20 @@ plymatch can be sure and wrong. We call a tool sure at a chance of 80%. plymatch
 
 ### Joining the pieces
 
-On 38 real tears in Scroll 1, a scroll neither tool was built on, plymatch made 10 right joins and fiberjoin none. Neither made a wrong one in 33 tries. With the best setting for each, chosen afterwards, it's 15 against 8 or 9.
+At 38 badly cracked places in Scroll 1, a scroll neither tool was built on, plymatch made 10 right joins and fiberjoin none. Neither made a wrong one in 33 tries. With the best setting for each, chosen afterwards, it's 15 against 8 or 9. At each place, breaks cut at least 40% of the lines across the gap, measured over 12 mm.
 
-![Two Scroll 1 tears, one joined and one left open](docs/join.jpg)
+Most of the joins were where the sheet is least broken. By the share of lines cut, plymatch joined 8 of 23 places at 40 to 60%, 1 of 8 at 60 to 80% and 1 of 7 above that. Its lead in ranking the right sheet first holds at all three: 48 against 38 of 62, 24 against 14 of 32 and 16 against 11 of 22.
 
-In the upper tear each side picks the other, so plymatch joins them. In the lower one the left side picks the correct sheet and the right side is 92% sure of the sheet beside it, so the tear stays open. We chose the upper one because the hole is easy to see, and the lower one because it shows why both sides are asked. They aren't typical.
+![Two places in Scroll 1, one joined and one left open](docs/join.jpg)
 
-- Scroll 1 is PHerc. Paris 4. The torn sheet came from one set of the organisers' traces and all the sheets to choose from came from another, so a sheet couldn't be recognised by its own trace.
+In the upper one each side picks the other, so plymatch joins them. In the lower one the left side picks the correct sheet and the right side is 92% sure of the sheet beside it, so it stays open. We chose the upper one because the hole is easy to see, and the lower one because it shows why both sides are asked. They aren't typical.
+
+- Scroll 1 is PHerc. Paris 4. The broken sheet came from one set of the organisers' traces and all the sheets to choose from came from another, so a sheet couldn't be recognised by its own trace.
 - "Right" is where the two sets agree. 29 of the first 74 places were left out because they don't, and those may be the hardest ones.
-- Most tears stay open: 28 of the 38.
+- Most places stay open: 28 of the 38.
 - The wrong joins on offer led to a neighbouring sheet. None made in 33 still allows a true rate of up to about 9%.
-- fiberjoin's version here was 0.6.0. It is cautious, and its bar for being sure wasn't set for this test. At 7 of the 10 tears plymatch joined, fiberjoin also led to the right sheet from both sides and wasn't sure enough to join. That's why the best setting for each is given too.
-- Where 2 mm of whole papyrus was hidden instead of a real tear, plymatch made 16 right joins of 25 and fiberjoin 5, with none wrong of 23 for either. How often each ranks the right sheet first is too close to call there, 60 against 54 of 70.
-- A tear here is a 3 mm stretch where at least 40% of the lines across it, over 12 mm of tear, meet empty space. Papyrus can still cross it in places.
+- fiberjoin's version here was 0.6.0. It is cautious, and its bar for being sure wasn't set for this test. At 7 of the 10 places plymatch joined, fiberjoin also led to the right sheet from both sides and wasn't sure enough to join. That's why the best setting for each is given too.
+- Where 2 mm of whole papyrus was hidden instead, plymatch made 16 right joins of 25 and fiberjoin 5, with none wrong of 23 for either. How often each ranks the right sheet first is too close to call there, 60 against 54 of 70.
 - These are single joins.
 
 ## Install
@@ -114,11 +117,11 @@ from plymatch.tears import described, sheet, tears
 
 clone, scroll = Path("fiberjoin"), "PHerc0139"
 tear, about = tears(clone, scroll)[0], described(clone, scroll)
-torn = sheet(clone, scroll, tear["source"])
+source = sheet(clone, scroll, tear["source"])
 candidates = [sheet(clone, scroll, name) for name in tear["names"]]
 scan = CT(about["ct"], about["ct_scale"])
 
-match(torn, candidates, tear["side"], tear["edge"], tear["centre"], tear["gap_mm"], scan)
+match(source, candidates, tear["side"], tear["edge"], tear["centre"], tear["gap_mm"], scan)
 # {"candidates": [("w025", 0.94, 7.1), ("w026", 0.0008, 0.25), ...], "none_of_these": 0.06}
 ```
 
@@ -131,9 +134,9 @@ from fiberjoin.extend import CT
 from fiberjoin.segment import Segment
 from plymatch import match
 
-torn = Segment("w030", mesh, volume, voxel_um=2.399, level=3, layer_step=4)
+source = Segment("w030", mesh, volume, voxel_um=2.399, level=3, layer_step=4)
 scan = CT(scan, 0.25)
-answer = match(torn, [torn, *others], side="below", edge=5210, centre=3400, gap_mm=3.0, scan=scan)
+answer = match(source, [source, *others], side="below", edge=5210, centre=3400, gap_mm=3.0, scan=scan)
 ```
 
 - `mesh` is a tifxyz folder and `volume` its surface volume (OME-Zarr), on disk or at a web address.
@@ -141,14 +144,14 @@ answer = match(torn, [torn, *others], side="below", edge=5210, centre=3400, gap_
 - `CT` takes one level of the scan the sheets were traced on. The number after it turns mesh coordinates into voxels of that level.
 - `side` is where the missing part lies: `below`, `above`, `right` or `left`.
 - `edge` is the last pixel before the tear, and `centre` the place along it.
-- The torn sheet is on its own list of candidates because its trace may already go on past the tear. Leave it out if it doesn't.
+- The broken sheet is on its own list of candidates because its trace may already go on past the tear. Leave it out if it doesn't.
 
 To decide whether two pieces join, give both, each with its own last pixel and the side its missing part lies on:
 
 ```python
 from plymatch import Piece, join
 
-join(Piece(torn, "below", 5210, 3400), Piece(other, "above", 5366, 3400), [torn, other, *others], gap_mm=3.0, scan=scan)
+join(Piece(source, "below", 5210, 3400), Piece(other, "above", 5366, 3400), [source, other, *others], gap_mm=3.0, scan=scan)
 # {"join": ..., "chance": ...}
 ```
 
@@ -159,7 +162,7 @@ For the fibres alone, without the scan:
 ```python
 from plymatch import Gap, strengths
 
-strengths(torn, others, Gap("below", edge=5210, centre=3400, gap_mm=3.0, strip_mm=(48, 5)))
+strengths(source, others, Gap("below", edge=5210, centre=3400, gap_mm=3.0, strip_mm=(48, 5)))
 ```
 
 `strip_mm` is how wide a strip to compare along the tear, and how far it reaches away from it. It matters a lot: one tear in PHerc. 1667 has a strength of 13.9 with the largest strip and 7.5 with the smallest. Use (48, 5) where there's enough papyrus, then (48, 3), then (24, 3). `match` chooses this for you, by fiberjoin's rule, and the table above used the same choice.
@@ -180,7 +183,7 @@ This rebuilds the 94. It draws every strip from the scan and takes a few hours, 
 plymatch-redraw fiberjoin redrawn.json
 ```
 
-This repeats the first 12 of the 45 Scroll 1 places with a real tear:
+This repeats the first 12 of the 45 badly cracked places in Scroll 1:
 
 ```
 plymatch-joins traces answers.json
