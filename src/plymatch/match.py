@@ -15,7 +15,7 @@ SLIDES = 6  # ways of putting two strips together wrongly, straight and mirrored
 WEIGHTS = tuple(json.loads((Path(__file__).parent / "weights.json").read_text()))
 
 
-def match(torn, candidates, side, edge, centre, gap_mm, scan):
+def match(torn, candidates, side, edge, centre, gap_mm, scan, networks=None):
     """Rank the candidates by their fibres and by where the scan leads the torn sheet.
 
     fiberjoin chooses the strip and follows the scan. Gives the candidates as (name, chance of being the one, strength),
@@ -26,7 +26,8 @@ def match(torn, candidates, side, edge, centre, gap_mm, scan):
         raise ValueError(f"the sheet can't be followed through the scan here: {found['extension']}")
     names = [c["name"] for c in found["candidates"]]
     sheets = {c.name: c for c in candidates}
-    strength = strengths(torn, [sheets[n] for n in names], Gap(side, edge, centre, gap_mm, tuple(found["strip_mm"])))
+    gap = Gap(side, edge, centre, gap_mm, tuple(found["strip_mm"]))
+    strength = strengths(torn, [sheets[n] for n in names], gap, networks)
     *chance, none = probabilities(strength, [c["from_extension_um"] for c in found["candidates"]])
     ranked = sorted(zip(names, map(float, chance), map(float, strength)), key=lambda c: -c[1])
     return {"candidates": ranked, "none_of_these": float(none)}
