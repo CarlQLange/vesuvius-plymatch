@@ -40,11 +40,11 @@ The full numbers and all the caveats are in [docs/results.md](docs/results.md).
 
 ### Picking the sheet
 
-fiberjoin's author published a list of tears in four scrolls. On the 137 in the first three scrolls, plymatch picks the right sheet 106 times and fiberjoin 78. Both sides of a tear usually come from one trace, and a network could be spotting that instead of the fibres. So we drew plymatch's strips again from the scan, and it still led, 94 to 78.
+fiberjoin's author published a list of tears in four scrolls. On the 137 in the first three scrolls, plymatch picks the right sheet 106 times and fiberjoin 78. Those are PHerc. 1667, 139, and 172. The last two are scored only with the network trained on the other one. Both sides of a tear usually come from one trace, and a network could be spotting that instead of the fibres. So we drew plymatch's strips again from the scan, and it still led, 94 to 78 (fiberjoin kept its original strips).
 
 ![One square for each of the 158 tears, by which tool was right](docs/every-tear.jpg)
 
-On the fourth scroll, PHerc. 9B, they tie at 17 of 21. On PHerc. 139 alone the gain could be luck.
+On the fourth scroll, PHerc. 9B, they tie at 17 of 21, so we leave it out of the 137. On PHerc. 139 alone the gain could be luck.
 
 "Tear" is a bit strong. Here it means that breaks cut at least 40% of the lines across a 2 or 3 mm gap, measured over 12 mm (60% on PHerc. 172), so some papyrus can still cross it. "Right" means the same as the published trace, and those can be wrong.
 
@@ -52,7 +52,7 @@ fiberjoin's author also ran [windcon](https://github.com/praysimanjuntak/windcon
 
 ![Three tears where the tools chose differently, one per scroll](docs/compare.jpg)
 
-These are slices through three tears, seen edge on. We took the first tear in each scroll's list where the tools disagreed and one was right. plymatch happens to be right in all three. Over the three scrolls, only plymatch got 38 tears right and only fiberjoin got 10.
+These are slices through three tears, seen edge on. We took the first tear in each scroll's list where the tools disagreed and one was right. plymatch happens to be right in all three. Over the three scrolls, 38 tears went to plymatch alone and 10 to fiberjoin alone.
 
 ![Four tears plymatch got wrong](docs/wrong.jpg)
 
@@ -60,7 +60,7 @@ And here it is getting some wrong. The top one is the mistake it was surest of, 
 
 ### Joins
 
-We tested joining at 38 badly cracked places in Scroll 1, which neither tool was built on. "Badly cracked" is the same 40% as above. plymatch made 10 right joins and fiberjoin none. Neither made a wrong one in 33 tries, which could still mean a true rate of up to about 9%. With the best setting for each, chosen afterwards, it's 15 against 8 or 9.
+We tested joining at 38 badly cracked places in Scroll 1, which neither tool was built on. "Badly cracked" is the same 40% as above. We only used places where two separate sets of traces agree on the right sheet, which may leave out the hardest ones. plymatch made 10 right joins and fiberjoin none. Neither made a wrong one in 33 tries, which could still mean a true rate of up to about 9%. With the best setting for each, chosen afterwards, it's 15 against 8 or 9.
 
 Most places stay open, 28 of the 38. 8 of the 10 joins were at the least broken places, and only one is at a sheet torn right through. fiberjoin's none is mostly caution: at 6 or 7 of our 10 it also led to the right sheet from both sides, but wasn't sure enough to join.
 
@@ -157,7 +157,7 @@ Ranking takes about half a minute to two minutes a tear, and joining takes twice
 
 ## Rebuilding and training
 
-You can rebuild all of the main figures from the public scans, and train the networks again. Networks we retrained this way get 103 of the 137. Training downloads roughly 250 GB for one network and 150 GB for the other. See [docs/rebuilding.md](docs/rebuilding.md).
+You can rebuild the main figures from the public scans, and train the networks again. Networks we retrained this way get 103 of the 137. Training downloads roughly 250 GB for one network and 150 GB for the other. See [docs/rebuilding.md](docs/rebuilding.md).
 
 ## Credits
 

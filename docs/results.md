@@ -29,7 +29,7 @@ fiberjoin's author also ran [windcon](https://github.com/praysimanjuntak/windcon
 
 ![Three tears where the tools chose differently, one per scroll](compare.jpg)
 
-These are slices through three tears, seen edge on. We took the first tear in each scroll's list where the tools disagreed and one was right. plymatch happens to be right in all three. Over the three scrolls, only plymatch got 38 tears right and only fiberjoin got 10. The traces are smooth, so the lines leave the papyrus in places.
+These are slices through three tears, seen edge on. We took the first tear in each scroll's list where the tools disagreed and one was right. plymatch happens to be right in all three. Over the three scrolls, 38 tears went to plymatch alone and 10 to fiberjoin alone. The traces are smooth, so the lines leave the papyrus in places.
 
 ## Mistakes
 
