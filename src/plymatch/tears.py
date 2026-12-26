@@ -4,7 +4,7 @@ import argparse
 import json
 from concurrent.futures import ProcessPoolExecutor, as_completed
 from functools import cache
-from multiprocessing import get_context
+from multiprocessing import active_children, get_context
 from pathlib import Path
 
 import numpy as np
@@ -48,10 +48,16 @@ def resumed(measure, jobs, path, workers):
     left = {name: job for name, job in jobs.items() if name not in done}
     with ProcessPoolExecutor(workers, get_context("spawn"), initializer=torch.set_num_threads, initargs=(1,)) as pool:
         running = {pool.submit(measure, job): name for name, job in left.items()}
-        for finished in as_completed(running):
-            done[running[finished]] = finished.result()
-            path.write_text(json.dumps(done, indent=1) + "\n")
-            print(f"{len(done)} of {len(jobs)}", end="\r", flush=True)
+        try:
+            for finished in as_completed(running):
+                done[running[finished]] = finished.result()
+                path.write_text(json.dumps(done, indent=1) + "\n")
+                print(f"{len(done)} of {len(jobs)}", end="\r", flush=True)
+        except BaseException:  # Ctrl-C too: otherwise the pool would work through every job that's left before it stops
+            pool.shutdown(wait=False, cancel_futures=True)
+            for worker in active_children():
+                worker.terminate()
+            raise
     return done
 
 

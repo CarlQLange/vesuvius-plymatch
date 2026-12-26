@@ -77,7 +77,7 @@ plymatch can be sure and wrong. We call a tool sure at a chance of 80%. plymatch
 
 At 38 badly cracked places in Scroll 1, a scroll neither tool was built on, plymatch made 10 right joins and fiberjoin none. Neither made a wrong one in 33 tries. With the best setting for each, chosen afterwards, it's 15 against 8 or 9. At each place, breaks cut at least 40% of the lines across the gap, measured over 12 mm.
 
-Most of the joins were where the sheet is least broken. By the share of lines cut, plymatch joined 8 of 23 places at 40 to 60%, 1 of 8 at 60 to 80% and 1 of 7 above that. Its lead in ranking the right sheet first holds at all three: 48 against 38 of 62, 24 against 14 of 32 and 16 against 11 of 22.
+Most of the joins were where the sheet is least broken. By the share of lines cut, plymatch joined 8 of 23 places at 40 to 60%, 1 of 8 at 60 to 80% and 1 of 7 above that. Its lead in ranking the right sheet first holds at all three: 48 against 38 of 62, 24 against 14 of 32 and 16 against 11 of 22. Those count single rankings, up to three a place: one from each side of the break, and one from the neighbouring sheet.
 
 ![Two places in Scroll 1, one joined and one left open](docs/join.jpg)
 
@@ -85,7 +85,7 @@ In the upper one each side picks the other, so plymatch joins them. In the lower
 
 - Scroll 1 is PHerc. Paris 4. The broken sheet came from one set of the organisers' traces and all the sheets to choose from came from another, so a sheet couldn't be recognised by its own trace.
 - "Right" is where the two sets agree. 29 of the first 74 places were left out because they don't, and those may be the hardest ones.
-- Most places stay open: 28 of the 38.
+- Most places stay open: 28 of the 38. We drew 45, and at the other 7 one side or both couldn't be measured.
 - The wrong joins on offer led to a neighbouring sheet. None made in 33 still allows a true rate of up to about 9%.
 - fiberjoin's version here was 0.6.0. It is cautious, and its bar for being sure wasn't set for this test. At 6 or 7 of the 10 places plymatch joined, depending on whose surface images it's given, fiberjoin also led to the right sheet from both sides and wasn't sure enough to join. That's why the best setting for each is given too.
 - Where 2 mm of whole papyrus was hidden instead, plymatch made 16 right joins of 25 and fiberjoin 5, with none wrong of 23 for either. With the best setting for each, chosen afterwards, it's 17 against 10. How often each ranks the right sheet first is too close to call there, 60 against 54 of 70.
@@ -126,7 +126,7 @@ source = sheet(clone, scroll, tear["source"])
 candidates = [sheet(clone, scroll, name) for name in tear["names"]]
 scan = CT(about["ct"], about["ct_scale"])
 
-match(source, candidates, tear["side"], tear["edge"], tear["centre"], tear["gap_mm"], scan)
+print(match(source, candidates, tear["side"], tear["edge"], tear["centre"], tear["gap_mm"], scan))
 # {"candidates": [("w025", 0.94, 7.1), ("w026", 0.0008, 0.25), ...], "none_of_these": 0.06}
 ```
 
@@ -194,11 +194,11 @@ This repeats the first 12 of the 45 badly cracked places in Scroll 1:
 plymatch-joins traces answers.json
 ```
 
-They're listed in the random order they were drawn in, so the first 12 aren't picked for how they come out. Expect plymatch to make 3 right joins of the 11 that can be tried and fiberjoin none, with none wrong of 8. It takes about half an hour with two workers, after fetching about 1.5 GB of traces, which take 5 GB on disk. `--all` does all 70 places, hidden gaps included, in a few hours. Each worker needs about 4 GB of memory, with 2 GB more for the command itself, and 6 GB of disk. The disk space is given back at the end, but a run that is killed leaves its files in the temporary folder.
+They're listed in the random order they were drawn in, so the first 12 aren't picked for how they come out. Expect plymatch to make 3 right joins of the 11 that can be tried and fiberjoin none, with none wrong of 8. It takes about half an hour with two workers, after fetching about 1.5 GB of traces, which take 5 GB on disk. `--all` does all 70 places, hidden gaps included, in a few hours. Each worker needs about 4 GB of memory, with 2 GB more for the command itself, and 6 GB of disk. The disk space is given back at the end, but a run that is stopped leaves its files in the temporary folder.
 
 `python -m plymatch.choose traces` draws the 70 places again by the rule and the random seeds that were fixed before the test, and checks them against the list that comes with plymatch.
 
-All of these commands skip what is already in their JSON file, so they can be stopped and started again.
+All of these commands skip what is already in their JSON file, so they can be stopped with Ctrl-C and started again. To score other networks, give a new file name, or the old strengths are used.
 
 ## Train the networks again
 
@@ -207,11 +207,20 @@ python -m plymatch.train 0139 retrained
 python -m plymatch.train 0172 retrained
 ```
 
-Each command cuts examples from 800 places in the public scans and trains one network for 1,500 steps. Cutting took about half an hour with `--workers 6` (it uses three unless told), training about 5 minutes on four processor cores, and each scroll takes 2.2 GB of disk. To use the result, copy `retrained/trained-on-0139.pt` or `retrained/trained-on-0172.pt` over the one in the package.
+Each command cuts examples from 800 places in the public scans and trains one network for 1,500 steps. **It downloads a lot**: roughly 250 GB for PHerc. 172 and 150 GB for PHerc. 139, going by what part of a run fetched. It keeps only 2.2 GB of that for each scroll. On a fast connection, cutting takes about 45 minutes with the usual three workers and took half an hour with `--workers 6`. Training then takes about 5 minutes on four processor cores. Allow about 4 GB of memory. The cutting can be stopped with Ctrl-C, and the same command carries on from there.
+
+To use the result, copy it over the one in this folder and install again:
+
+```
+cp retrained/trained-on-*.pt src/plymatch/
+pip install --force-reinstall --no-deps .
+```
+
+`plymatch-tears` with a new file name then scores the tears with your networks.
 
 The networks that come with plymatch were trained with an earlier version of this code, with the same design, so new ones won't be identical. We trained both again with these commands, and on the 137 tears they pick the right sheet 103 times, where the ones in the package get 106 and fiberjoin 78. By fibres alone it's 98, 101 and 56. With the right sheet taken off the list, the new pair was wrongly sure 3 times in the 137, against 2. We haven't repeated the Scroll 1 joins with the new pair.
 
-While it trains, it prints how often a sheet's own far side beats a neighbour's on wraps it hasn't trained on. The networks in the package get about 86% (PHerc. 139) and 81% (PHerc. 172), and a good run ends within a couple of points of that.
+While it trains, it prints the loss, which jumps about, and how often a sheet's own far side beats a neighbour's on wraps it hasn't trained on. The networks in the package get about 86% (PHerc. 139) and 81% (PHerc. 172), and a good run ends within a couple of points of that.
 
 ## Credits
 
