@@ -79,13 +79,13 @@ Most of the joins were where the sheet is least broken. By the share of lines cu
 
 ![Two places in Scroll 1, one joined and one left open](docs/join.jpg)
 
-In the upper one each side picks the other, so plymatch joins them. In the lower one the left side picks the correct sheet and the right side is 92% sure of the sheet beside it, so it stays open. We chose the upper one because the hole is easy to see, and the lower one because it shows why both sides are asked. They aren't typical.
+In the upper one each side picks the other, so plymatch joins them. In the lower one the left side picks the correct sheet and the right side is 92% sure of the sheet beside it, so it stays open. The correct sheet wasn't on the right side's list, and one side alone can be sure and wrong when that happens. We chose the upper one because the hole is easy to see, and the lower one because it shows why both sides are asked. They aren't typical.
 
 - Scroll 1 is PHerc. Paris 4. The broken sheet came from one set of the organisers' traces and all the sheets to choose from came from another, so a sheet couldn't be recognised by its own trace.
 - "Right" is where the two sets agree. 29 of the first 74 places were left out because they don't, and those may be the hardest ones.
 - Most places stay open: 28 of the 38.
 - The wrong joins on offer led to a neighbouring sheet. None made in 33 still allows a true rate of up to about 9%.
-- fiberjoin's version here was 0.6.0. It is cautious, and its bar for being sure wasn't set for this test. At 7 of the 10 places plymatch joined, fiberjoin also led to the right sheet from both sides and wasn't sure enough to join. That's why the best setting for each is given too.
+- fiberjoin's version here was 0.6.0. It is cautious, and its bar for being sure wasn't set for this test. At 6 or 7 of the 10 places plymatch joined, depending on whose surface images it's given, fiberjoin also led to the right sheet from both sides and wasn't sure enough to join. That's why the best setting for each is given too.
 - Where 2 mm of whole papyrus was hidden instead, plymatch made 16 right joins of 25 and fiberjoin 5, with none wrong of 23 for either. How often each ranks the right sheet first is too close to call there, 60 against 54 of 70.
 - These are single joins.
 
