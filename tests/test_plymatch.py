@@ -2,7 +2,7 @@ import numpy as np
 import pytest
 import torch
 
-from plymatch import probabilities
+from plymatch import probabilities, train
 from plymatch.drawn import LAYERS, Drawn
 from plymatch.join import agreed
 from plymatch.joins import cuts, joined, places
@@ -120,3 +120,16 @@ def test_a_drawn_sheet_lies_in_the_middle_layer(tmp_path):
     nodes = np.stack([np.full_like(row, 200), column, row], -1).astype(np.float32)
     layers = Drawn("flat", nodes, Scan(), 2.4).window(10, 10, 20, 20)
     assert layers.mean((1, 2)).argmax() == LAYERS // 2 and layers[LAYERS // 2].min() == 200
+
+
+def test_training_runs_and_tells_a_sheet_from_its_neighbour():
+    random = np.random.default_rng(0)
+    side = lambda fibres, reach: fibres[None, None, 100 - reach : fibres.size - 100 + reach].repeat(12, 0).repeat(8, 1).astype(np.float32)
+    size, reach = train.LENGTH + 2 * train.CONTEXT, train.SEARCH + train.JITTER
+
+    def example(i):
+        own, other = (np.convolve(random.normal(size=size + 200), np.ones(4) / 2, "same") for _ in range(2))
+        return side(own, 0), np.stack([side(own, reach), side(other, reach)]), bool(i % 2), i >= 20
+
+    examples = [example(i) for i in range(24)]
+    assert train.told_apart(train.train(examples, 12), examples[20:]) > 0.9
