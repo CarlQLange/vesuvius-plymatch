@@ -207,7 +207,7 @@ def mistaken(net, near, far, upright, whose, own, chunks, random):
 
 @torch.inference_mode()
 def told_apart(net, examples):
-    """How often 5 mm of a sheet's own far side scores above a neighbour's. On these the shipped networks get about 88% (139) and 81% (172)."""
+    """How often 5 mm of a sheet's own far side scores above a neighbour's. On these the shipped networks get about 86% (139) and 81% (172)."""
     wins = []
     for near, far, upright, _ in examples:
         if len(far) > 1:

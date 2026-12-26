@@ -211,7 +211,7 @@ Each command cuts examples from 800 places in the public scans and trains one ne
 
 The networks that come with plymatch were trained with an earlier version of this code, with the same design, so new ones won't be identical. We trained both again with these commands, and on the 137 tears they pick the right sheet 103 times, where the ones in the package get 106 and fiberjoin 78. By fibres alone it's 98, 101 and 56. With the right sheet taken off the list, the new pair was wrongly sure 3 times in the 137, against 2. We haven't repeated the Scroll 1 joins with the new pair.
 
-While it trains, it prints how often a sheet's own far side beats a neighbour's on wraps it hasn't trained on. The networks in the package get about 88% (PHerc. 139) and 81% (PHerc. 172), and a good run ends within a couple of points of that.
+While it trains, it prints how often a sheet's own far side beats a neighbour's on wraps it hasn't trained on. The networks in the package get about 86% (PHerc. 139) and 81% (PHerc. 172), and a good run ends within a couple of points of that.
 
 ## Credits
 
